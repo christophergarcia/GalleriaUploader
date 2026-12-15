@@ -84,6 +84,27 @@
     .nav-links a:hover { color: var(--ink); text-decoration: none; }
     .nav-back { font-family: var(--mono); font-size: 0.78rem; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink) !important; }
     .nav-back:hover { border-color: var(--teal); }
+    .topbar .brand { white-space: nowrap; }
+    .nav-back svg { display: none; }
+    .nav-links .nav-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #1f2328;
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-links .nav-github:hover { background: #373e47; }
+    .nav-github:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    @media (prefers-color-scheme: dark) {
+      .nav-links .nav-github { background: #fff; color: #1f2328; }
+      .nav-links .nav-github:hover { background: #e6edf3; }
+    }
 
     /* Eyebrows & Sections */
     .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: var(--teal); }
@@ -195,6 +216,27 @@
     .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 
+    @media (max-width: 1119px) {
+      .brand-tag { display: none; }
+      .nav-links { gap: 16px; }
+    }
+    @media (min-width: 681px) and (max-width: 980px), (max-width: 540px) {
+      .nav-links { gap: 10px; text-align: center; line-height: 1.3; }
+      .nav-back { padding: 10px; }
+      .nav-back svg { display: block; }
+      .nav-back span, .github-prefix { display: none; }
+      .nav-links .nav-github { padding-inline: 12px; gap: 6px; }
+    }
+    @media (min-width: 681px) and (max-width: 800px), (max-width: 540px) {
+      .topbar-inner { gap: 8px; padding-inline: 14px; }
+      .topbar .brand { gap: 8px; font-size: 0.94rem; }
+    }
+    @media (min-width: 681px) and (max-width: 800px) {
+      .nav-links { font-size: 0.82rem; }
+    }
+    @media (max-width: 350px) {
+      .topbar .brand-icon { display: none; }
+    }
     @media (max-width: 960px) {
       .hero-grid, .tour-layout { grid-template-columns: 1fr; gap: 36px; }
       .hero { padding: 44px 0 56px; }
@@ -202,12 +244,37 @@
       .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 680px) {
-      .topbar .brand { white-space: nowrap; }
-      .brand-tag, .nav-links a:not(.nav-back) { display: none; }
+      .nav-links a[href^="#"] { display: none; }
       .section { padding: 60px 0; }
       .banner-strip, .cards-3, .cards-4, .pipeline-steps { grid-template-columns: 1fr; }
       .iphone-frame { width: 286px; }
       .iphone-frame.mac-mode { width: 320px; }
+    }
+
+    /* The still image stays in place until the first video frame is ready. */
+    #hero-demo {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; cursor: pointer; transition: opacity 180ms ease;
+    }
+    #hero-demo.ready { opacity: 1; }
+    .preview-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+    .playback:not([hidden]) {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 24px;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+      font: 600 0.85rem var(--sans); cursor: pointer;
+    }
+    .playback:hover { background: var(--surface-alt); }
+    .playback:focus-visible, .theme-toggle button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .playback .pause, .playback.playing .play { display: none; }
+    .playback.playing .pause { display: block; }
+    #tour-toggle { min-width: 138px; padding-inline: 16px; }
+    @media (max-width: 360px) {
+      .preview-controls .theme-toggle button { padding-inline: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #hero-demo, .iphone-frame, .iphone-screen, .iphone-screen img { transition: none; }
     }
   </style>
 </head>
@@ -219,11 +286,22 @@
         <span>Galleria Uploader</span>
         <span class="brand-tag">iOS · macOS</span>
       </a>
-      <nav class="nav-links" aria-label="Page sections">
+      <nav class="nav-links" aria-label="Product navigation">
         <a href="#tour">App Tour</a>
         <a href="#pipeline">Image Pipeline</a>
         <a href="#platforms">iOS &amp; Mac</a>
-        <a class="nav-back" href="/">cmgarcia.com</a>
+        <a class="nav-back" href="/" aria-label="cmgarcia.com home">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/>
+          </svg>
+          <span>cmgarcia.com</span>
+        </a>
+        <a class="nav-github" href="https://github.com/christophergarcia/GalleriaUploader" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub, Galleria Uploader (opens in a new tab)">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
+          </svg>
+          <span><span class="github-prefix">View on </span>GitHub</span>
+        </a>
       </nav>
     </div>
   </header>
@@ -263,11 +341,23 @@
             <div class="iphone-frame" aria-label="Galleria Uploader iPhone preview">
               <div class="iphone-screen">
                 <img id="hero-shot" src="/galleriauploader/assets/ios_light.png" alt="Galleria Uploader iOS app showing target album selector, photo picker buttons, and live upload queue" />
+                <video id="hero-demo" muted loop playsinline preload="none" aria-label="Create an album and follow three sample photos through a simulated upload."
+                  data-light="/galleriauploader/assets/demo-light.mp4" data-dark="/galleriauploader/assets/demo-dark.mp4"></video>
               </div>
             </div>
-            <div class="theme-toggle" role="group" aria-label="Preview appearance">
-              <button type="button" id="hero-light-btn" aria-pressed="true">Light Mode</button>
-              <button type="button" id="hero-dark-btn" aria-pressed="false">Dark Mode</button>
+            <div class="preview-controls">
+              <button id="demo-toggle" type="button" class="playback" aria-controls="hero-demo" aria-label="Play demo" title="Play demo" hidden>
+                <svg width="36" height="36" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
+                  <circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                    pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 17 17)" />
+                  <path class="play" d="M13.5 10.5 24 17l-10.5 6.5Z" />
+                  <path class="pause" d="M12 11h3.6v12H12zm6.4 0H22v12h-3.6z" />
+                </svg>
+              </button>
+              <div class="theme-toggle" role="group" aria-label="Preview appearance">
+                <button type="button" id="hero-light-btn" aria-pressed="true">Light Mode</button>
+                <button type="button" id="hero-dark-btn" aria-pressed="false">Dark Mode</button>
+              </div>
             </div>
           </div>
         </div>
@@ -365,6 +455,13 @@
           </div>
 
           <div class="phone-stage">
+            <button id="tour-toggle" type="button" class="playback" aria-controls="tour-shot" hidden>
+              <svg width="24" height="24" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">
+                <path class="play" d="M13.5 10.5 24 17l-10.5 6.5Z" />
+                <path class="pause" d="M12 11h3.6v12H12zm6.4 0H22v12h-3.6z" />
+              </svg>
+              <span>Play tour</span>
+            </button>
             <div class="iphone-frame mac-mode" id="tour-frame">
               <div class="iphone-screen">
                 <img id="tour-shot" src="/galleriauploader/assets/mac_popover.png" alt="Galleria Uploader macOS menu bar popover showing drag-and-drop zone, album selector, and live upload queue" />
@@ -480,12 +577,79 @@
       var lightBtn = document.getElementById("hero-light-btn");
       var darkBtn = document.getElementById("hero-dark-btn");
 
-      function setHeroMode(mode) {
-        var isDark = mode === "dark";
+      const demo = document.getElementById("hero-demo");
+      const toggle = document.getElementById("demo-toggle");
+      const progress = toggle.querySelector("circle");
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let wantsPlay = !motion.matches && !(navigator.connection && navigator.connection.saveData);
+      let visible = !("IntersectionObserver" in window);
+      let mode = "light";
+
+      function showPlayback(playing) {
+        toggle.classList.toggle("playing", playing);
+        toggle.title = playing ? "Pause demo" : "Play demo";
+        toggle.setAttribute("aria-label", toggle.title);
+      }
+
+      function updatePlayback() {
+        if (!wantsPlay || !visible || document.hidden) {
+          demo.pause();
+          showPlayback(false);
+          return;
+        }
+        if (!demo.hasAttribute("src")) demo.src = demo.dataset[mode];
+        demo.muted = true;
+        showPlayback(true);
+        demo.play().catch(function (error) {
+          // Changing appearances or scrolling away can interrupt a pending play().
+          if (error.name === "AbortError") return;
+          wantsPlay = false;
+          showPlayback(false);
+        });
+      }
+
+      function togglePlayback() {
+        wantsPlay = demo.paused;
+        if (wantsPlay) visible = true;
+        updatePlayback();
+      }
+
+      demo.addEventListener("playing", function () {
+        demo.classList.add("ready");
+        heroShot.setAttribute("aria-hidden", "true");
+        showPlayback(true);
+      });
+      demo.addEventListener("pause", function () { showPlayback(false); });
+      demo.addEventListener("timeupdate", function () {
+        progress.style.strokeDashoffset = demo.duration ? 100 * (1 - demo.currentTime / demo.duration) : 100;
+      });
+      demo.addEventListener("error", function () {
+        demo.classList.remove("ready");
+        heroShot.removeAttribute("aria-hidden");
+        toggle.hidden = true;
+      });
+      toggle.hidden = false;
+      toggle.addEventListener("click", togglePlayback);
+      demo.addEventListener("click", togglePlayback);
+
+      function setHeroMode(appearance) {
+        var isDark = appearance === "dark";
         heroShot.src = isDark ? "/galleriauploader/assets/ios_dark.png" : "/galleriauploader/assets/ios_light.png";
         heroShot.alt = isDark ? "Galleria Uploader iOS app in Dark Mode" : "Galleria Uploader iOS app in Light Mode";
         lightBtn.setAttribute("aria-pressed", String(!isDark));
         darkBtn.setAttribute("aria-pressed", String(isDark));
+
+        if (appearance === mode) return;
+        mode = appearance;
+        demo.classList.remove("ready");
+        heroShot.removeAttribute("aria-hidden");
+        toggle.hidden = false;
+        if (demo.hasAttribute("src")) {
+          demo.removeAttribute("src");
+          demo.load();
+        }
+        progress.style.strokeDashoffset = 100;
+        updatePlayback();
       }
 
       if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
@@ -494,30 +658,85 @@
       lightBtn.addEventListener("click", function () { setHeroMode("light"); });
       darkBtn.addEventListener("click", function () { setHeroMode("dark"); });
 
-      var steps = Array.prototype.slice.call(document.querySelectorAll(".tour-step"));
-      var tourFrame = document.getElementById("tour-frame");
-      var tourShot = document.getElementById("tour-shot");
-      var captionEyebrow = document.getElementById("tour-caption-eyebrow");
-      var captionText = document.getElementById("tour-caption-text");
+      const steps = Array.from(document.querySelectorAll(".tour-step"));
+      const tourShot = document.getElementById("tour-shot");
+      const tourFrame = tourShot.closest(".iphone-frame");
+      const tourToggle = document.getElementById("tour-toggle");
+      const caption = document.getElementById("tour-caption-text");
+      const eyebrow = document.getElementById("tour-caption-eyebrow");
+      let current = 0;
+      let timer;
 
-      function activateStep(btn) {
-        steps.forEach(function (el) { el.setAttribute("aria-selected", String(el === btn)); });
-        var nextSrc = btn.getAttribute("data-src");
-        var isMac = btn.getAttribute("data-mode") === "mac";
-        if (tourShot.getAttribute("src") !== nextSrc) {
-          tourShot.style.opacity = "0.25";
-          window.setTimeout(function () {
-            tourFrame.classList.toggle("mac-mode", isMac);
-            tourShot.src = nextSrc;
-            tourShot.alt = btn.getAttribute("data-alt") || "";
-            tourShot.style.opacity = "1";
-          }, 110);
-        }
-        captionEyebrow.textContent = btn.getAttribute("data-eyebrow") || "";
-        captionText.textContent = btn.getAttribute("data-caption") || "";
+      function setTourPlaying(playing) {
+        clearInterval(timer);
+        timer = null;
+        tourToggle.classList.toggle("playing", playing);
+        tourToggle.querySelector("span").textContent = playing ? "Pause tour" : "Play tour";
+        if (playing) timer = setInterval(function () { selectStep((current + 1) % steps.length); }, 4500);
       }
 
-      steps.forEach(function (btn) { btn.addEventListener("click", function () { activateStep(btn); }); });
+      function selectStep(index) {
+        const step = steps[index];
+        const direction = index > current ? 1 : -1;
+        current = index;
+        steps.forEach(function (btn) { btn.setAttribute("aria-selected", String(btn === step)); });
+        const next = new Image();
+        next.onload = function () {
+          if (index !== current || tourShot.src === next.src) return;
+          const previous = tourShot.cloneNode();
+          previous.removeAttribute("id");
+          previous.alt = "";
+          tourFrame.classList.toggle("mac-mode", step.dataset.mode === "mac");
+          tourShot.src = next.src;
+          tourShot.alt = step.dataset.alt;
+          eyebrow.textContent = step.dataset.eyebrow;
+          caption.textContent = step.dataset.caption;
+          if (motion.matches || !tourShot.animate) return;
+          previous.style.cssText = "position:absolute;inset:0;pointer-events:none";
+          tourShot.after(previous);
+          const slide = previous.animate([
+            { transform: "translateX(0)", opacity: 1 },
+            { transform: "translateX(" + (-direction * 22) + "%)", opacity: 0 }
+          ], { duration: 320, easing: "ease-out" });
+          slide.onfinish = function () { previous.remove(); };
+        };
+        next.onerror = function () { setTourPlaying(false); };
+        next.src = step.dataset.src;
+      }
+
+      steps.forEach(function (btn, index) {
+        btn.addEventListener("click", function () {
+          setTourPlaying(false);
+          selectStep(index);
+        });
+      });
+      tourToggle.hidden = false;
+      tourToggle.addEventListener("click", function () {
+        setTourPlaying(!timer);
+        if (timer) selectStep((current + 1) % steps.length);
+      });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].intersectionRatio >= 0.35;
+          updatePlayback();
+        }, { threshold: 0.35 }).observe(demo);
+        new IntersectionObserver(function (entries) {
+          if (!entries[0].isIntersecting) setTourPlaying(false);
+        }).observe(tourFrame);
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) setTourPlaying(false);
+        updatePlayback();
+      });
+      motion.addEventListener("change", function () {
+        if (motion.matches) {
+          wantsPlay = false;
+          setTourPlaying(false);
+          updatePlayback();
+        }
+      });
+      updatePlayback();
     })();
   </script>
 </body>
