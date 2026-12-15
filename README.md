@@ -57,3 +57,9 @@ xcodebuild -project GalleriaUploader.xcodeproj -scheme GalleriaUploaderMac \
 ```
 
 To run the [tests](Tests/GalleriaUploaderTests.swift), choose the iOS scheme and press **⌘U**. The tests check image conversion, metadata, filenames, and upload requests using a simulated server. They don’t publish photos to a live gallery.
+
+## License
+
+The [MIT License](LICENSE) permits free use, modification, and distribution, including in commercial products. Keep Christopher Garcia’s copyright notice and the MIT permission notice in all copies or substantial portions of the software.
+
+The [Galleria server](https://github.com/BuiltByTed/Galleria/blob/master/LICENSE) has its own license.
