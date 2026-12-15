@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galleria Uploader — Native iPhone, iPad &amp; macOS Photo Uploader for Galleria</title>
+  <meta name="description" content="Galleria Uploader is a free native iOS, iPadOS, and macOS menu bar app for uploading photos to your self-hosted Galleria site—with automatic HEIC/RAW conversion, EXIF preservation, MFA, and Share Extension support." />
+  <link rel="canonical" href="https://cmgarcia.com/galleriauploader" />
+  <link rel="icon" type="image/png" href="/galleriauploader/assets/icon-256.png" />
+  <link rel="apple-touch-icon" href="/galleriauploader/assets/icon-512.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cmgarcia.com/galleriauploader" />
+  <meta property="og:title" content="Galleria Uploader — Native Photo Uploader for iPhone, iPad &amp; Mac" />
+  <meta property="og:description" content="Upload photos from your iPhone, iPad, or macOS menu bar directly to Galleria albums with automatic HEIC/RAW normalization and EXIF preservation." />
+  <meta property="og:image" content="https://cmgarcia.com/galleriauploader/assets/icon-512.png" />
+  <meta name="theme-color" content="#117A7E" />
+  <style>
+    :root {
+      --canvas: #F3F6F6;
+      --surface: #FFFFFF;
+      --surface-alt: #E9F0F0;
+      --ink: #102A2C;
+      --muted: #4C6567;
+      --border: #D5E2E2;
+      --teal: #117A7E;
+      --teal-deep: #0B5558;
+      --orange: #E06726;
+      --gold: #F5A631;
+      --green: #2E994F;
+      --shadow-sm: 0 2px 10px rgba(16, 42, 44, 0.06);
+      --shadow-md: 0 14px 36px rgba(16, 42, 44, 0.11);
+      --shadow-phone: 0 28px 65px rgba(9, 34, 36, 0.24), 0 6px 18px rgba(9, 34, 36, 0.12);
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #0D1617;
+        --surface: #152325;
+        --surface-alt: #1A2B2D;
+        --ink: #ECF5F5;
+        --muted: #9EB7B9;
+        --border: #283D40;
+        --teal: #4CC5C9;
+        --teal-deep: #0B3F42;
+        --orange: #F3864B;
+        --gold: #F7BE60;
+        --green: #4CD476;
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.36);
+        --shadow-phone: 0 32px 72px rgba(0, 0, 0, 0.56), 0 8px 20px rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    body { margin: 0; font-family: var(--sans); background: var(--canvas); color: var(--ink); line-height: 1.58; overflow-x: hidden; }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
+      background: color-mix(in srgb, var(--canvas) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 700; font-size: 1.02rem; letter-spacing: -0.015em; }
+    .brand:hover { text-decoration: none; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 8px; display: block; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+    .brand-tag {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent);
+      padding: 3px 8px; border-radius: 999px; margin-left: 2px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; font-weight: 500; }
+    .nav-links a { color: var(--muted); transition: color 0.16s ease; }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .nav-back { font-family: var(--mono); font-size: 0.78rem; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink) !important; }
+    .nav-back:hover { border-color: var(--teal); }
+
+    /* Eyebrows & Sections */
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: var(--teal); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(224, 103, 38, 0.25); display: inline-block; }
+    .section { padding: 84px 0; }
+    .section-alt { background: var(--surface-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-header { max-width: 720px; margin-bottom: 42px; }
+    .section-header h2 { margin: 10px 0 12px; font-size: clamp(1.75rem, 3.2vw, 2.45rem); line-height: 1.14; letter-spacing: -0.025em; }
+    .section-header p { margin: 0; font-size: 1.05rem; color: var(--muted); }
+
+    /* Hero */
+    .hero { position: relative; padding: 64px 0 76px; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: -120px -80px auto auto; width: 680px; height: 680px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(17, 122, 126, 0.16) 0%, rgba(224, 103, 38, 0.08) 40%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr); gap: 48px; align-items: center; }
+    .hero-badge-row { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .hero-app-icon { width: 68px; height: 68px; border-radius: 16px; box-shadow: 0 10px 24px rgba(17, 122, 126, 0.26); flex-shrink: 0; }
+    .hero h1 { margin: 0 0 18px; font-size: clamp(2.25rem, 4.6vw, 3.45rem); line-height: 1.06; letter-spacing: -0.032em; }
+    .hero-lead { margin: 0 0 28px; font-size: 1.12rem; color: var(--muted); max-width: 560px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 999px; font-weight: 600; font-size: 0.96rem; transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease; cursor: pointer; border: 1px solid transparent; }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: #117A7E; color: #FFFFFF; box-shadow: 0 8px 20px rgba(17, 122, 126, 0.28); }
+    .btn-primary:hover { background: #0D6468; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); box-shadow: var(--shadow-sm); }
+    .btn-secondary:hover { border-color: var(--teal); }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 9px; }
+    .stat-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 500; color: var(--ink); box-shadow: var(--shadow-sm); }
+    .stat-pill strong { color: var(--orange); font-family: var(--mono); font-size: 0.78rem; }
+
+    /* Device Frames (iPhone + macOS Popover) */
+    .phone-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .iphone-frame {
+      position: relative; width: 318px; max-width: 100%; padding: 11px; border-radius: 50px;
+      background: linear-gradient(145deg, #273738 0%, #10191a 55%, #1d2c2d 100%);
+      box-shadow: var(--shadow-phone), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+      transition: border-radius 0.22s ease, padding 0.22s ease, width 0.22s ease;
+    }
+    .iphone-screen { position: relative; border-radius: 40px; overflow: hidden; background: #0D1617; aspect-ratio: 750 / 1630; transition: border-radius 0.22s ease, aspect-ratio 0.22s ease; }
+    .iphone-screen img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.22s ease; }
+
+    /* Switchable macOS Popover frame styling in tour */
+    .iphone-frame.mac-mode {
+      width: 380px;
+      padding: 0;
+      border-radius: 16px;
+      background: transparent;
+      box-shadow: 0 28px 65px rgba(9, 34, 36, 0.28), 0 0 0 1px rgba(128, 128, 128, 0.25);
+    }
+    .iphone-frame.mac-mode .iphone-screen {
+      border-radius: 16px;
+      aspect-ratio: 760 / 1060;
+      background: #FFFFFF;
+    }
+
+    .theme-toggle { display: inline-flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px; gap: 4px; box-shadow: var(--shadow-sm); }
+    .theme-toggle button { appearance: none; border: 0; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 0.82rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: background 0.16s ease, color 0.16s ease; }
+    .theme-toggle button[aria-pressed="true"] { background: #117A7E; color: #FFFFFF; }
+
+    /* Banner Strip */
+    .banner-strip {
+      background: linear-gradient(135deg, #0B5558 0%, #117A7E 62%, #0D6164 100%);
+      color: #ECF5F5; border-radius: var(--radius-lg); padding: 28px 32px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px;
+      position: relative; overflow: hidden; border: 1px solid rgba(245, 166, 49, 0.28); box-shadow: var(--shadow-md);
+    }
+    .banner-metric-label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #FFD38A; margin-bottom: 6px; }
+    .banner-metric-value { font-size: 1.38rem; font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; margin-bottom: 4px; }
+    .banner-metric-desc { font-size: 0.86rem; color: rgba(236, 245, 245, 0.82); margin: 0; }
+
+    /* Interactive App Tour */
+    .tour-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr); gap: 44px; align-items: center; }
+    .tour-steps { display: flex; flex-direction: column; gap: 12px; }
+    .tour-step { text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px; cursor: pointer; transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; font-family: var(--sans); color: var(--ink); }
+    .tour-step:hover { border-color: color-mix(in srgb, var(--teal) 55%, var(--border)); transform: translateY(-1px); }
+    .tour-step[aria-selected="true"] { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 9%, var(--surface)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 28%, transparent), var(--shadow-md); }
+    .tour-step-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .tour-step-num { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+    .tour-step-tag { font-family: var(--mono); font-size: 0.7rem; padding: 3px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); }
+    .tour-step[aria-selected="true"] .tour-step-tag { background: color-mix(in srgb, var(--teal) 18%, transparent); color: var(--teal); }
+    .tour-step h3 { margin: 0 0 6px; font-size: 1.08rem; letter-spacing: -0.015em; }
+    .tour-step p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .tour-caption-card { width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 18px; box-shadow: var(--shadow-sm); }
+    .tour-caption-card .eyebrow { font-size: 0.68rem; margin-bottom: 4px; }
+    .tour-caption-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    /* Cards & Grids */
+    .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .cards-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+    .card h3 { margin: 0; font-size: 1.06rem; letter-spacing: -0.015em; }
+    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chip { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); }
+    .card-meta { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 0.75rem; color: var(--orange); }
+    .craft-icon { width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+
+    /* Pipeline Box */
+    .pipeline-box { margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px 26px; box-shadow: var(--shadow-sm); }
+    .pipeline-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+    .pipe-step { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface-alt); border: 1px solid var(--border); }
+    .pipe-step strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
+    .pipe-step span { font-size: 0.84rem; color: var(--muted); display: block; }
+
+    footer { border-top: 1px solid var(--border); padding: 34px 0 46px; font-size: 0.88rem; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .tour-layout { grid-template-columns: 1fr; gap: 36px; }
+      .hero { padding: 44px 0 56px; }
+      .banner-strip, .cards-4, .pipeline-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .topbar .brand { white-space: nowrap; }
+      .brand-tag, .nav-links a:not(.nav-back) { display: none; }
+      .section { padding: 60px 0; }
+      .banner-strip, .cards-3, .cards-4, .pipeline-steps { grid-template-columns: 1fr; }
+      .iphone-frame { width: 286px; }
+      .iphone-frame.mac-mode { width: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/galleriauploader">
+        <img class="brand-icon" src="/galleriauploader/assets/icon-256.png" alt="Galleria Uploader app icon" width="34" height="34" />
+        <span>Galleria Uploader</span>
+        <span class="brand-tag">iOS · macOS</span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#tour">App Tour</a>
+        <a href="#pipeline">Image Pipeline</a>
+        <a href="#platforms">iOS &amp; Mac</a>
+        <a class="nav-back" href="/">cmgarcia.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badge-row">
+              <img class="hero-app-icon" src="/galleriauploader/assets/icon-256.png" alt="Galleria Uploader icon" width="68" height="68" />
+              <div>
+                <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Free · Native Companion · iOS, iPadOS &amp; macOS</div>
+                <div style="font-size: 0.9rem; color: var(--muted); margin-top: 3px;">Fast, Direct Photo Uploads for Self-Hosted Galleria Sites</div>
+              </div>
+            </div>
+
+            <h1>From Photos or Finder straight to your gallery albums.</h1>
+            <p class="hero-lead">
+              Galleria Uploader is a free native companion app for iPhone, iPad, and Mac that publishes photos directly to any self-hosted Galleria site. Drop shots onto the macOS menu bar, pick albums on iOS, and let automatic HEIC/RAW conversion preserve every EXIF detail along the way.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#tour">Explore iOS &amp; Mac Tour</a>
+              <a class="btn btn-secondary" href="/">Visit cmgarcia.com Gallery</a>
+            </div>
+
+            <div class="pill-list">
+              <span class="stat-pill"><strong>Free</strong> Native SwiftUI</span>
+              <span class="stat-pill"><strong>HEIC/RAW</strong> Auto JPEG + EXIF</span>
+              <span class="stat-pill"><strong>macOS</strong> Menu Bar &amp; Share</span>
+              <span class="stat-pill"><strong>MFA</strong> Keychain Sign-In</span>
+            </div>
+          </div>
+
+          <div class="phone-stage">
+            <div class="iphone-frame" aria-label="Galleria Uploader iPhone preview">
+              <div class="iphone-screen">
+                <img id="hero-shot" src="/galleriauploader/assets/ios_light.png" alt="Galleria Uploader iOS app showing target album selector, photo picker buttons, and live upload queue" />
+              </div>
+            </div>
+            <div class="theme-toggle" role="group" aria-label="Preview appearance">
+              <button type="button" id="hero-light-btn" aria-pressed="true">Light Mode</button>
+              <button type="button" id="hero-dark-btn" aria-pressed="false">Dark Mode</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="banner-strip" aria-label="Key uploader highlights">
+          <div>
+            <div class="banner-metric-label">Zero Conversion Hassle</div>
+            <div class="banner-metric-value">HEIC &amp; RAW Ready</div>
+            <p class="banner-metric-desc">Transcodes HEIC, WebP, TIFF, and RAW to 92% JPEG on-device while keeping EXIF metadata intact.</p>
+          </div>
+          <div>
+            <div class="banner-metric-label">Desktop Speed</div>
+            <div class="banner-metric-value">Menu Bar Drop</div>
+            <p class="banner-metric-desc">Lives quietly in the macOS menu bar with drag-and-drop and a native Finder Share Extension.</p>
+          </div>
+          <div>
+            <div class="banner-metric-label">Secure Access</div>
+            <div class="banner-metric-value">MFA + Keychain</div>
+            <p class="banner-metric-desc">Supports 6-digit TOTP or backup codes and keeps credentials safely in Apple Keychain.</p>
+          </div>
+          <div>
+            <div class="banner-metric-label">Any Server</div>
+            <div class="banner-metric-value">Custom Galleria URL</div>
+            <p class="banner-metric-desc">Defaults to cmgarcia.com and works with any self-hosted Galleria installation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tour" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">App Tour · iPhone &amp; macOS</div>
+          <h2>One seamless publishing flow across every Apple screen.</h2>
+          <p>Switch between the iPhone uploader, native macOS menu bar popover, and secure sign-in screen below.</p>
+        </div>
+
+        <div class="tour-layout">
+          <div class="tour-steps" role="tablist" aria-label="Galleria Uploader screens">
+            <button type="button" class="tour-step" role="tab" aria-selected="true"
+              data-mode="mac"
+              data-src="/galleriauploader/assets/mac_popover.png"
+              data-alt="Galleria Uploader macOS menu bar popover showing drag-and-drop zone, album selector, and live upload queue"
+              data-eyebrow="Screen 01 · macOS Menu Bar Popover"
+              data-caption="Drag photos from Finder, Photos, or Lightroom exports straight into the menu bar drop zone. Pick an existing album, create a new one inline, and watch per-photo upload progress live.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">01 · macOS Menu Bar</span>
+                <span class="tour-step-tag">Drag &amp; drop</span>
+              </div>
+              <h3>Drop photos right from your desktop</h3>
+              <p>Stays out of your Dock as a lightweight menu bar utility with instant drag-and-drop, file browsing, Photo Library import, and Finder Share Extension support.</p>
+            </button>
+
+            <button type="button" class="tour-step" role="tab" aria-selected="false"
+              data-mode="ios"
+              data-src="/galleriauploader/assets/ios_light.png"
+              data-alt="Galleria Uploader iOS screen in Light Mode showing Sierra Nevada album and upload queue"
+              data-eyebrow="Screen 02 · iPhone &amp; iPad Queue"
+              data-caption="Select a target album or create a new one, pick batches from Photos or Files, inspect per-file thumbnails and sizes, and upload the whole queue in one tap.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">02 · iPhone &amp; iPad</span>
+                <span class="tour-step-tag">Photos &amp; Files</span>
+              </div>
+              <h3>Batch-upload straight from your camera roll</h3>
+              <p>Shows live upload progress bars, completed badges, retry handling if a connection drops, and a one-tap link to open your live gallery in Safari.</p>
+            </button>
+
+            <button type="button" class="tour-step" role="tab" aria-selected="false"
+              data-mode="ios"
+              data-src="/galleriauploader/assets/ios_dark.png"
+              data-alt="Galleria Uploader iOS screen in Dark Mode"
+              data-eyebrow="Screen 03 · Studio Dark Mode"
+              data-caption="Native dark appearance puts your photo thumbnails front and center when reviewing queues and publishing albums after a shoot.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">03 · Dark Appearance</span>
+                <span class="tour-step-tag">Focus on photos</span>
+              </div>
+              <h3>Distraction-free review for your shots</h3>
+              <p>Automatically matches your iPhone, iPad, or Mac appearance with crisp emerald accents and high-contrast queue status indicators.</p>
+            </button>
+
+            <button type="button" class="tour-step" role="tab" aria-selected="false"
+              data-mode="ios"
+              data-src="/galleriauploader/assets/ios_signin.png"
+              data-alt="Galleria Uploader sign-in view with MFA field, Keychain switch, and custom Server URL disclosure"
+              data-eyebrow="Screen 04 · Secure Auth &amp; Custom Server"
+              data-caption="Sign in with email or username plus 6-digit MFA or backup codes, optionally stay signed in via Apple Keychain, and point the app to any self-hosted Galleria domain.">
+              <div class="tour-step-head">
+                <span class="tour-step-num">04 · MFA &amp; Keychain</span>
+                <span class="tour-step-tag">Any Galleria host</span>
+              </div>
+              <h3>Built for modern self-hosted security</h3>
+              <p>Handles CSRF tokens, session cookies, and multi-factor authentication natively without opening a browser tab every time you upload.</p>
+            </button>
+          </div>
+
+          <div class="phone-stage">
+            <div class="iphone-frame mac-mode" id="tour-frame">
+              <div class="iphone-screen">
+                <img id="tour-shot" src="/galleriauploader/assets/mac_popover.png" alt="Galleria Uploader macOS menu bar popover showing drag-and-drop zone, album selector, and live upload queue" />
+              </div>
+            </div>
+            <div class="tour-caption-card" aria-live="polite">
+              <div class="eyebrow" id="tour-caption-eyebrow">Screen 01 · macOS Menu Bar Popover</div>
+              <p id="tour-caption-text">Drag photos from Finder, Photos, or Lightroom exports straight into the menu bar drop zone. Pick an existing album, create a new one inline, and watch per-photo upload progress live.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Smart Image Pipeline</div>
+          <h2>Shoot in HEIC or RAW—publish web-ready photos automatically.</h2>
+          <p>Before a byte leaves your device, Galleria Uploader prepares each image cleanly so your gallery server receives consistent, metadata-rich files.</p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card">
+            <div class="card-top"><h3>Format Normalization</h3><span class="chip">ImageIO</span></div>
+            <p>JPEG, PNG, and GIF files upload untouched. HEIC, HEIF, WebP, TIFF, and RAW files convert cleanly on-device to 92% quality JPEG via Apple ImageIO.</p>
+            <div class="card-meta">Zero server-side decode surprises</div>
+          </article>
+          <article class="card">
+            <div class="card-top"><h3>EXIF Preserved</h3><span class="chip">Metadata</span></div>
+            <p>Camera model, lens, shutter speed, ISO, orientation, and capture timestamps stay intact during JPEG transcoding so Galleria’s photo details stay accurate.</p>
+            <div class="card-meta">Full camera &amp; lens data retained</div>
+          </article>
+          <article class="card">
+            <div class="card-top"><h3>Safe Filenames &amp; Retries</h3><span class="chip">Resilient</span></div>
+            <p>Automatically sanitizes special characters in filenames, generates fast local queue thumbnails, and lets you retry failed items without re-picking photos.</p>
+            <div class="card-meta">Recent upload history per album</div>
+          </article>
+        </div>
+
+        <div class="pipeline-box">
+          <div class="eyebrow">Under the Hood · Upload Lifecycle</div>
+          <div class="pipeline-steps">
+            <div class="pipe-step"><strong>1. Pick or Share</strong><span>PhotosPicker, Files, Finder drag-and-drop, or macOS Share menu.</span></div>
+            <div class="pipe-step"><strong>2. Normalize Locally</strong><span>Direct pass-through for JPG/PNG/GIF; 92% EXIF-preserving JPEG for HEIC/RAW.</span></div>
+            <div class="pipe-step"><strong>3. Stream to Album</strong><span>Authenticated multipart upload with live byte-level progress per photo.</span></div>
+            <div class="pipe-step"><strong>4. Live in Galleria</strong><span>Server optimizes thumbnails &amp; lightbox sizes automatically; tap Safari to view.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Built for Apple Platforms</div>
+          <h2>Shared Swift core, tailored native interfaces.</h2>
+          <p>One clean Swift codebase powers iPhone, iPad, macOS menu bar, and the macOS Share Extension with zero third-party frameworks.</p>
+        </div>
+
+        <div class="cards-4">
+          <div class="card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <h3>iPhone &amp; iPad</h3>
+            <p>Native PhotosPicker and Files importer with inline album creation, live queue status, and account management.</p>
+          </div>
+          <div class="card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h3>macOS Menu Bar</h3>
+            <p>Runs quietly in the menu bar without cluttering your Dock—click the icon or drag files straight into the popover.</p>
+          </div>
+          <div class="card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            </div>
+            <h3>Share Extension</h3>
+            <p>Right-click selected images in Finder or Photos on macOS and send them straight to any Galleria album via Share.</p>
+          </div>
+          <div class="card">
+            <div class="craft-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Private &amp; Direct</h3>
+            <p>Talks straight to your Galleria server over HTTPS with zero middleman servers, zero ads, and Keychain-secured sign-in.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="brand" style="font-size: 0.94rem;">
+        <img class="brand-icon" src="/galleriauploader/assets/icon-256.png" alt="" width="28" height="28" style="width: 28px; height: 28px; border-radius: 7px;" />
+        <span>Galleria Uploader · Native Photo Uploader</span>
+      </div>
+      <div class="footer-links">
+        <a href="/bugchaser">Bug Chaser</a>
+        <a href="/kerncarefinder">Kern Care Finder</a>
+        <a href="/billcollector">Bill Collector</a>
+        <a href="/">cmgarcia.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var heroShot = document.getElementById("hero-shot");
+      var lightBtn = document.getElementById("hero-light-btn");
+      var darkBtn = document.getElementById("hero-dark-btn");
+
+      function setHeroMode(mode) {
+        var isDark = mode === "dark";
+        heroShot.src = isDark ? "/galleriauploader/assets/ios_dark.png" : "/galleriauploader/assets/ios_light.png";
+        heroShot.alt = isDark ? "Galleria Uploader iOS app in Dark Mode" : "Galleria Uploader iOS app in Light Mode";
+        lightBtn.setAttribute("aria-pressed", String(!isDark));
+        darkBtn.setAttribute("aria-pressed", String(isDark));
+      }
+
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        setHeroMode("dark");
+      }
+      lightBtn.addEventListener("click", function () { setHeroMode("light"); });
+      darkBtn.addEventListener("click", function () { setHeroMode("dark"); });
+
+      var steps = Array.prototype.slice.call(document.querySelectorAll(".tour-step"));
+      var tourFrame = document.getElementById("tour-frame");
+      var tourShot = document.getElementById("tour-shot");
+      var captionEyebrow = document.getElementById("tour-caption-eyebrow");
+      var captionText = document.getElementById("tour-caption-text");
+
+      function activateStep(btn) {
+        steps.forEach(function (el) { el.setAttribute("aria-selected", String(el === btn)); });
+        var nextSrc = btn.getAttribute("data-src");
+        var isMac = btn.getAttribute("data-mode") === "mac";
+        if (tourShot.getAttribute("src") !== nextSrc) {
+          tourShot.style.opacity = "0.25";
+          window.setTimeout(function () {
+            tourFrame.classList.toggle("mac-mode", isMac);
+            tourShot.src = nextSrc;
+            tourShot.alt = btn.getAttribute("data-alt") || "";
+            tourShot.style.opacity = "1";
+          }, 110);
+        }
+        captionEyebrow.textContent = btn.getAttribute("data-eyebrow") || "";
+        captionText.textContent = btn.getAttribute("data-caption") || "";
+      }
+
+      steps.forEach(function (btn) { btn.addEventListener("click", function () { activateStep(btn); }); });
+    })();
+  </script>
+</body>
+</html>
