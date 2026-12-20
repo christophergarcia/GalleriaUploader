@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Galleria Uploader — Native iPhone, iPad &amp; macOS Photo Uploader for Galleria</title>
-  <meta name="description" content="Galleria Uploader is a free native iOS, iPadOS, and macOS menu bar app for uploading photos to your self-hosted Galleria site, with automatic HEIC/RAW conversion, EXIF preservation, MFA, and Share Extension support." />
+  <meta name="description" content="Galleria Uploader is a free native iOS, iPadOS, and macOS menu bar app for uploading photos to your self-hosted Galleria site, with on-device image conversion, MFA and a Mac Share extension." />
   <link rel="canonical" href="https://cmgarcia.com/galleriauploader" />
   <link rel="icon" type="image/png" href="/galleriauploader/assets/icon-256.png" />
   <link rel="apple-touch-icon" href="/galleriauploader/assets/icon-512.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cmgarcia.com/galleriauploader" />
   <meta property="og:title" content="Galleria Uploader — Native Photo Uploader for iPhone, iPad &amp; Mac" />
-  <meta property="og:description" content="Upload photos from your iPhone, iPad, or macOS menu bar directly to Galleria albums with automatic HEIC/RAW normalization and EXIF preservation." />
+  <meta property="og:description" content="Upload photos from your iPhone, iPad, or macOS menu bar directly to Galleria albums with on-device conversion for HEIC and supported RAW files." />
   <meta property="og:image" content="https://cmgarcia.com/galleriauploader/assets/icon-512.png" />
   <meta name="theme-color" content="#117A7E" />
   <style>
@@ -257,13 +257,13 @@
           <p class="kicker">Free native companion · iOS, iPadOS &amp; macOS</p>
           <h1>From Photos or Finder straight to your gallery.</h1>
           <p class="hero-lead">
-            Galleria Uploader publishes photos directly to any self-hosted Galleria site. Drop exports onto the macOS menu bar, batch-upload from your camera roll, and let HEIC and RAW files convert to web-ready JPEG with EXIF preserved.
+            Drop photos into the Mac menu bar app or pick a batch on your iPhone or iPad. Choose an album and upload directly to your Galleria site. You’ll need an account with upload permission.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#tour">Explore iOS &amp; Mac tour</a>
             <a class="text-link" href="/">Visit cmgarcia.com gallery</a>
           </div>
-          <p class="hero-note">SwiftUI &amp; ImageIO · MFA + Keychain · Works with any Galleria URL</p>
+          <p class="hero-note">iOS and iPadOS 17+ · macOS 14+ · Custom server URL</p>
         </div>
 
         <div class="phone-stage">
@@ -296,7 +296,7 @@
       <div class="facts-strip" aria-label="Key uploader facts">
         <div class="fact">
           <strong>HEIC &amp; RAW ready</strong>
-          <p>Converts HEIC, WebP, TIFF, and RAW to 92% JPEG on-device while preserving EXIF.</p>
+          <p>Converts HEIC, WebP, TIFF and supported RAW photos to JPEG at 92% quality on your device.</p>
         </div>
         <div class="fact">
           <strong>macOS menu bar</strong>
@@ -304,11 +304,11 @@
         </div>
         <div class="fact">
           <strong>MFA &amp; Keychain</strong>
-          <p>Supports 6-digit TOTP or backup codes, stored securely in Apple Keychain.</p>
+          <p>Sign in with an authenticator or backup code when prompted. “Stay signed in” saves your password in Apple Keychain.</p>
         </div>
         <div class="fact">
-          <strong>Any Galleria server</strong>
-          <p>Defaults to cmgarcia.com and points to any self-hosted Galleria installation.</p>
+          <strong>Choose your server</strong>
+          <p>The default is cmgarcia.com. For your own gallery, enter its HTTPS address before signing in.</p>
         </div>
       </div>
     </div>
@@ -346,7 +346,7 @@
               data-alt="Galleria Uploader iOS screen in Light Mode showing Sierra Nevada album and upload queue">
               <span class="tour-step-num">02</span>
               <h3>iPhone &amp; iPad queue</h3>
-              <p>Pick batches from Photos or Files, check thumbnails and sizes, retry dropped items, and open your published album in Safari.</p>
+              <p>Pick batches from Photos or Files, check thumbnails and sizes, retry failed uploads, and open your gallery in your browser.</p>
             </button>
 
             <button type="button" class="tour-step" role="tab" aria-selected="false"
@@ -384,7 +384,7 @@
         <div class="section-head">
           <div class="section-head-copy">
             <h2>Image pipeline</h2>
-            <p>Each file is normalized locally before upload so the server receives consistent, metadata-rich images.</p>
+            <p>The app prepares images on your device before sending them to the selected album.</p>
           </div>
         </div>
 
@@ -397,7 +397,7 @@
           <div class="pipe-step">
             <div class="pipe-step-num">02</div>
             <h3>Normalize locally</h3>
-            <p>JPEG, PNG, and GIF pass through unchanged; HEIC and RAW convert to 92% JPEG.</p>
+            <p>JPEG, PNG and GIF image data pass through unchanged. HEIC and supported RAW files convert to JPEG.</p>
           </div>
           <div class="pipe-step">
             <div class="pipe-step-num">03</div>
@@ -407,25 +407,25 @@
           <div class="pipe-step">
             <div class="pipe-step-num">04</div>
             <h3>Live in Galleria</h3>
-            <p>Server builds thumbnails and lightbox sizes; open directly in Safari.</p>
+            <p>Galleria builds thumbnails and larger previews. Open your gallery in your browser to see the results.</p>
           </div>
         </div>
 
         <div class="spec-columns">
           <div class="spec-col">
             <h3>Format normalization</h3>
-            <p>HEIC, HEIF, WebP, TIFF, and RAW files convert on-device via Apple ImageIO without server-side decode issues.</p>
+            <p>Apple ImageIO handles HEIC, HEIF, WebP, TIFF and supported RAW files on your device.</p>
             <div class="spec-detail">92% quality JPEG output</div>
           </div>
           <div class="spec-col">
-            <h3>EXIF preserved</h3>
-            <p>Camera model, lens, shutter speed, ISO, orientation, and capture date stay intact through transcoding.</p>
-            <div class="spec-detail">Camera &amp; lens metadata kept</div>
+            <h3>Photo metadata</h3>
+            <p>Photos can retain camera settings, capture dates and location data. Review metadata before uploading.</p>
+            <div class="spec-detail">Supported EXIF fields can carry over</div>
           </div>
           <div class="spec-col">
             <h3>Safe filenames &amp; retries</h3>
             <p>Sanitizes special characters, renders quick queue thumbnails, and lets you retry failed items without re-picking.</p>
-            <div class="spec-detail">Recent upload history per album</div>
+            <div class="spec-detail">Last 20 successful uploads across albums</div>
           </div>
         </div>
       </div>
@@ -455,7 +455,7 @@
           </div>
           <div class="platform-row">
             <h3>Private &amp; Direct</h3>
-            <p>Talks directly to your Galleria server over HTTPS with no relay servers, no ads, and Keychain-secured credentials.</p>
+            <p>Connect directly to your Galleria server. Use its HTTPS address and choose whether to save your password in Keychain.</p>
           </div>
         </div>
       </div>
