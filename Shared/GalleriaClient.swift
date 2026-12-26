@@ -126,10 +126,14 @@ final class GalleriaClient: Sendable {
         }
 
         let decoded = try JSONDecoder().decode(LoginResponse.self, from: data)
+        guard decoded.success != false, decoded.success == true || decoded.user != nil else {
+            throw GalleriaClientError.serverError(decoded.message ?? "Sign in failed.")
+        }
         if let user = decoded.user {
             return user
         }
-        return GalleriaUser(id: nil, email: username, name: username, role: nil)
+        // A successful response without an account identity cannot own saved history.
+        return GalleriaUser(id: nil, email: nil, name: username, role: nil)
     }
 
     func logout(baseURL: URL) async {

@@ -1,0 +1,46 @@
+#!/bin/bash
+# Check each outgoing revision once, without including working tree changes.
+set -euo pipefail
+if [[ -z ${DEVELOPER_DIR:-} && -d /Applications/Xcode.app/Contents/Developer ]]; then
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+fi
+python=${APP_CHECKS_PYTHON:-$HOME/.cache/app-checks/venv/bin/python}
+work=$(mktemp -d "${TMPDIR:-/tmp}/app-push.XXXXXXXX")
+sim=
+cleanup() {
+    if [[ -n "$sim" ]]; then
+        xcrun simctl shutdown "$sim" >/dev/null 2>&1 || true
+        xcrun simctl delete "$sim" || true
+    fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
+while read -r _ oid _ old; do
+    [[ $oid != "$old" && ! $oid =~ ^0+$ ]] || continue
+    tip=$(git rev-parse --verify "$oid^{}")
+    dir="$work/$tip"
+    [[ ! -d "$dir" ]] || continue
+    echo "Checking outgoing revision $tip"
+    mkdir -p "$dir/source" "$dir/tmp"
+    git archive --format=tar "$tip" | tar -xf - -C "$dir/source"
+    if [[ ! -x "$dir/source/Scripts/verify.sh" || ! -f "$dir/source/Scripts/check_web.py" ]]; then
+        echo "Include the test setup and executable Scripts/verify.sh in $tip before pushing." >&2
+        exit 1
+    fi
+    if [[ ! -x "$python" ]]; then
+        echo "Set APP_CHECKS_PYTHON to the Python environment from the README." >&2
+        exit 1
+    fi
+    sim=$(xcrun simctl create "Push ${tip:0:8}" com.apple.CoreSimulator.SimDeviceType.iPhone-17)
+    (
+        unset $(git rev-parse --local-env-vars)
+        cd "$dir/source"
+        export TMPDIR="$dir/tmp/" REVIEW_DERIVED_DATA="$dir/ios" REVIEW_MAC_DERIVED_DATA="$dir/mac"
+        xcrun simctl bootstatus "$sim" -b
+        Scripts/verify.sh --push "$sim"
+        "$python" Scripts/check_web.py --push
+    ) </dev/null
+    xcrun simctl shutdown "$sim"
+    xcrun simctl delete "$sim"
+    sim=
+done

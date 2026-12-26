@@ -62,13 +62,161 @@ final class GalleriaUploaderTests: XCTestCase {
         XCTAssertTrue(fallback.hasSuffix(".jpg"))
     }
 
+    // Seed 20261224, filename case 1. Truncation must not leave a separator before the dot.
+    func testFilenameAtWordBoundaryIsStableAcrossRepeatedNormalization() {
+        let prefix = String(repeating: "a", count: 79)
+        let first = ImageNormalizer.sanitizeFilename(prefix + "_b", forcedExtension: "jpg")
+        XCTAssertEqual(first, prefix + ".jpg")
+        XCTAssertEqual(ImageNormalizer.sanitizeFilename(first, forcedExtension: "jpg"), first)
+    }
+
     func testBaseURLNormalizationAndOriginHeader() throws {
-        let url1 = try GalleriaClient.normalizedBaseURL(from: "cmgarcia.com/")
-        XCTAssertEqual(url1.absoluteString, "https://cmgarcia.com")
-        XCTAssertEqual(GalleriaClient.originHeader(for: url1), "https://cmgarcia.com")
+        let url1 = try GalleriaClient.normalizedBaseURL(from: "gallery.invalid/")
+        XCTAssertEqual(url1.absoluteString, "https://gallery.invalid")
+        XCTAssertEqual(GalleriaClient.originHeader(for: url1), "https://gallery.invalid")
 
         let url2 = try GalleriaClient.normalizedBaseURL(from: "")
         XCTAssertEqual(url2.absoluteString, "https://cmgarcia.com")
+    }
+
+    @MainActor
+    func testSavedLoginRequiresMatchingServerAndUsernameEvenDuringMFA() async throws {
+        let suite = "UploaderCredentials.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let vault = TestCredentials()
+        let client = makeOfflineClient()
+        let store = UploaderStore(client: client, defaults: defaults, keychain: vault)
+        store.baseURLString = "gallery.invalid/"
+        store.usernameInput = "declined@gallery.invalid"
+        store.passwordInput = "sample"
+        await store.signIn()
+        XCTAssertEqual(store.connectionState, .signedOut)
+        XCTAssertTrue(vault.items.isEmpty)
+        store.usernameInput = "  mfa@gallery.invalid  "
+        store.passwordInput = "sample"
+        await store.signIn()
+        XCTAssertTrue(store.needsMFA)
+        XCTAssertTrue(vault.items.isEmpty)
+        store.mfaInput = "123456"
+        await store.signIn()
+        XCTAssertTrue(store.connectionState.isSignedIn)
+        let originalKey = try XCTUnwrap(vault.items.keys.first)
+
+        let relaunched = UploaderStore(client: client, defaults: defaults, keychain: vault)
+        relaunched.baseURLString = "https://gallery.invalid"
+        await relaunched.bootstrap()
+        XCTAssertEqual(vault.reads, [originalKey])
+        XCTAssertEqual(relaunched.usernameInput, "mfa@gallery.invalid")
+        XCTAssertEqual(relaunched.passwordInput, "sample")
+        XCTAssertTrue(relaunched.needsMFA)
+        relaunched.mfaInput = "123456"
+        relaunched.baseURLString = "https://other.invalid"
+        XCTAssertFalse(relaunched.needsMFA)
+        XCTAssertTrue(relaunched.passwordInput.isEmpty && relaunched.mfaInput.isEmpty)
+        XCTAssertTrue(relaunched.usernameInput.isEmpty)
+        await relaunched.bootstrap()
+        XCTAssertEqual(relaunched.connectionState, .signedOut)
+        XCTAssertNil(relaunched.errorMessage)
+        XCTAssertEqual(vault.reads, [originalKey])
+
+        relaunched.baseURLString = "gallery.invalid"
+        await relaunched.bootstrap()
+        XCTAssertTrue(relaunched.needsMFA)
+        relaunched.usernameInput = "other@gallery.invalid"
+        XCTAssertFalse(relaunched.needsMFA)
+        XCTAssertTrue(relaunched.passwordInput.isEmpty)
+        relaunched.passwordInput = "different"
+        await relaunched.signIn()
+        XCTAssertTrue(relaunched.connectionState.isSignedIn)
+        XCTAssertNil(vault.items[originalKey])
+        XCTAssertEqual(vault.items.count, 1)
+        await relaunched.signOut()
+        XCTAssertTrue(vault.items.isEmpty)
+    }
+
+    @MainActor
+    func testEditingServerWhileSigningInDiscardsResponseEvenAfterReturning() async throws {
+        let suite = "UploaderInFlight.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let vault = TestCredentials()
+        let store = UploaderStore(client: makeOfflineClient(), defaults: defaults, keychain: vault)
+        store.baseURLString = "gallery.invalid"
+        store.usernameInput = "during@gallery.invalid"
+        store.passwordInput = "sample"
+        var edited = false
+        GalleriaStubProtocol.beforeLoginResponse = {
+            store.baseURLString = "other.invalid"
+            store.baseURLString = "gallery.invalid"
+            store.usernameInput = "during@gallery.invalid"
+            store.passwordInput = "sample"
+            edited = true
+        }
+        defer { GalleriaStubProtocol.beforeLoginResponse = nil }
+        await store.signIn()
+        XCTAssertTrue(edited)
+        XCTAssertEqual(store.connectionState, .signedOut)
+        XCTAssertFalse(store.isSigningIn)
+        XCTAssertTrue(vault.items.isEmpty)
+        XCTAssertTrue(store.albums.isEmpty)
+    }
+
+    @MainActor
+    func testOnlyVerifiedAccountsRestoreHistoryAndKeepUnscopedEntriesUntouched() async throws {
+        let suite = "UploaderHistory.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let vault = TestCredentials()
+        let client = makeOfflineClient()
+        let legacy = try JSONEncoder().encode([RecentUploadRecord(album: "Old", filename: "Legacy.jpg")])
+        defaults.set(legacy, forKey: "galleria.recentUploads")
+        defaults.set("Old", forKey: "galleria.selectedAlbum")
+        defaults.set("old@gallery.invalid", forKey: "galleria.savedUsername")
+        defaults.set("gallery.invalid", forKey: "galleria.baseURL")
+        vault.items["galleria.password"] = "legacy"
+        let store = UploaderStore(client: client, defaults: defaults, keychain: vault)
+        await store.bootstrap()
+        XCTAssertEqual(store.connectionState, .signedOut)
+        XCTAssertTrue(vault.reads.isEmpty && store.usernameInput.isEmpty)
+        XCTAssertTrue(store.recentUploads.isEmpty && store.selectedAlbum.isEmpty)
+
+        // Share can queue attachments before the user authenticates.
+        store.queue = [PendingPhoto(filename: "Sample.jpg", mimeType: "image/jpeg",
+                                    data: Data([0, 1, 2]), thumbnailData: nil)]
+        store.usernameInput = "sample@gallery.invalid"
+        store.passwordInput = "sample"
+        await store.signIn()
+        let first = try XCTUnwrap(store.connectionState.user)
+        store.selectedAlbum = "Coast"
+        await store.uploadQueuedPhotos()
+        XCTAssertEqual(store.recentUploads.map(\.filename), ["Sample.jpg"])
+        await store.signOut()
+        XCTAssertTrue(store.recentUploads.isEmpty && store.queue.isEmpty && store.selectedAlbum.isEmpty)
+
+        let next = UploaderStore(client: client, defaults: defaults, keychain: vault)
+        next.connectionState = .signedIn(GalleriaUser(id: 2, email: nil, name: first.name, role: nil))
+        XCTAssertTrue(next.recentUploads.isEmpty && next.selectedAlbum.isEmpty)
+        next.connectionState = .signedIn(GalleriaUser(id: nil, email: nil, name: first.name, role: nil))
+        XCTAssertNil(next.recentUploadsKey)
+        XCTAssertTrue(next.recentUploads.isEmpty)
+        next.baseURLString = "https://gallery.invalid/other"
+        next.connectionState = .signedIn(first)
+        XCTAssertTrue(next.recentUploads.isEmpty && next.selectedAlbum.isEmpty)
+        next.baseURLString = "https://gallery.invalid/"
+        next.connectionState = .signedIn(first)
+        XCTAssertEqual(next.recentUploads.map(\.filename), ["Sample.jpg"])
+        XCTAssertEqual(next.selectedAlbum, "Coast")
+        XCTAssertEqual(defaults.data(forKey: "galleria.recentUploads"), legacy)
+        XCTAssertEqual(defaults.string(forKey: "galleria.selectedAlbum"), "Old")
+        XCTAssertEqual(defaults.string(forKey: "galleria.savedUsername"), "old@gallery.invalid")
+        XCTAssertEqual(vault.items, ["galleria.password": "legacy"])
+    }
+
+    private func makeOfflineClient() -> GalleriaClient {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [GalleriaStubProtocol.self]
+        return GalleriaClient(session: URLSession(configuration: config))
     }
 
     func testMultipartBodyMatchesGalleriaMulterContract() {
@@ -107,19 +255,19 @@ final class GalleriaUploaderTests: XCTestCase {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [GalleriaStubProtocol.self]
         let client = GalleriaClient(session: URLSession(configuration: config))
-        let baseURL = URL(string: "https://cmgarcia.com")!
+        let baseURL = URL(string: "https://gallery.invalid")!
 
         // 1. Login requiring MFA
         do {
-            _ = try await client.login(baseURL: baseURL, username: "mfa@cmgarcia.com", password: "secret")
+            _ = try await client.login(baseURL: baseURL, username: "mfa@gallery.invalid", password: "secret")
             XCTFail("Expected MFA requirement")
         } catch GalleriaClientError.requiresMFA {
             // expected
         }
 
         // 2. Successful login
-        let user = try await client.login(baseURL: baseURL, username: "chris@cmgarcia.com", password: "secret")
-        XCTAssertEqual(user.name, "Christopher Garcia")
+        let user = try await client.login(baseURL: baseURL, username: "sample@gallery.invalid", password: "secret")
+        XCTAssertEqual(user.name, "Sample User")
 
         // 3. Fetch albums
         let albums = try await client.fetchAlbums(baseURL: baseURL)
@@ -140,7 +288,20 @@ final class GalleriaUploaderTests: XCTestCase {
     }
 }
 
-private final class GalleriaStubProtocol: URLProtocol {
+private final class TestCredentials: CredentialStorage {
+    var items: [String: String] = [:]
+    var reads: [String] = []
+    func save(value: String, account: String) { items[account] = value }
+    func read(account: String) -> String? {
+        reads.append(account)
+        return items[account]
+    }
+    func delete(account: String) { items[account] = nil }
+}
+
+final class GalleriaStubProtocol: URLProtocol {
+    @MainActor static var beforeLoginResponse: (() -> Void)?
+
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
@@ -150,17 +311,28 @@ private final class GalleriaStubProtocol: URLProtocol {
             return
         }
 
+        if url.path == "/api/auth/status" {
+            respond(status: 200, body: ["authenticated": false], url: url)
+            return
+        }
         if url.path == "/api/auth-extended/login" {
-            guard request.value(forHTTPHeaderField: "Origin") == "https://cmgarcia.com" else {
+            guard request.value(forHTTPHeaderField: "Origin") == "https://gallery.invalid" else {
                 respond(status: 403, body: ["error": "Request origin not allowed"], url: url)
                 return
             }
             let bodyData = readBody(request)
             let json = (try? JSONSerialization.jsonObject(with: bodyData) as? [String: String]) ?? [:]
-            if json["username"] == "mfa@cmgarcia.com", json["mfaToken"] == nil {
+            if json["username"] == "declined@gallery.invalid" {
+                respond(status: 200, body: ["success": false, "message": "Declined"], url: url)
+            } else if json["username"] == "during@gallery.invalid" {
+                DispatchQueue.main.async {
+                    Self.beforeLoginResponse?()
+                    self.respond(status: 200, body: ["success": true, "user": ["id": 2]], url: url)
+                }
+            } else if json["username"] == "mfa@gallery.invalid", json["mfaToken"] == nil {
                 respond(status: 401, body: ["requiresMFA": true, "message": "MFA required"], url: url)
             } else {
-                respond(status: 200, body: ["success": true, "user": ["id": 1, "email": "chris@cmgarcia.com", "name": "Christopher Garcia"]], url: url)
+                respond(status: 200, body: ["success": true, "user": ["id": 1, "email": "sample@gallery.invalid", "name": "Sample User"]], url: url)
             }
             return
         }
@@ -170,8 +342,14 @@ private final class GalleriaStubProtocol: URLProtocol {
             return
         }
 
+        if url.path == "/api/albums/Coast/upload", request.httpMethod == "POST" {
+            // A successful response without a replacement name keeps the queued filename.
+            respond(status: 200, body: ["success": true], url: url)
+            return
+        }
+
         if url.path == "/api/albums/Bakersfield/upload", request.httpMethod == "POST" {
-            guard request.value(forHTTPHeaderField: "Origin") == "https://cmgarcia.com",
+            guard request.value(forHTTPHeaderField: "Origin") == "https://gallery.invalid",
                   let contentType = request.value(forHTTPHeaderField: "Content-Type"),
                   contentType.hasPrefix("multipart/form-data; boundary=") else {
                 respond(status: 400, body: ["error": "Missing headers"], url: url)

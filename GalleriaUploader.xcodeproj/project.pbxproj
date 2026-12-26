@@ -29,6 +29,14 @@
 		100000000000000000000092 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GalleriaUploaderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000093 = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GalleriaShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 
+		100000000000000000000020 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploaderFuzzTests.swift; sourceTree = "<group>"; };
+		100000000000000000000021 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineFixture.swift; sourceTree = "<group>"; };
+		100000000000000000000022 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleriaUploaderUITests.swift; sourceTree = "<group>"; };
+		100000000000000000000094 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GalleriaUploaderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		200000000000000000000021 = { isa = PBXBuildFile; fileRef = 100000000000000000000021; };
+		240000000000000000000022 = { isa = PBXBuildFile; fileRef = 100000000000000000000022; };
+
 		/* Build Files (iOS target) */
 		200000000000000000000001 = { isa = PBXBuildFile; fileRef = 100000000000000000000001; };
 		200000000000000000000002 = { isa = PBXBuildFile; fileRef = 100000000000000000000002; };
@@ -80,9 +88,11 @@
 		300000000000000000000008 = { isa = PBXGroup; children = (100000000000000000000016, 100000000000000000000017, 100000000000000000000018); path = ShareExtension; sourceTree = "<group>"; };
 		300000000000000000000004 = { isa = PBXGroup; children = (100000000000000000000011, 100000000000000000000012, 100000000000000000000013, 300000000000000000000008); path = macOS; sourceTree = "<group>"; };
 		300000000000000000000005 = { isa = PBXGroup; children = (100000000000000000000014, 100000000000000000000019); path = Resources; sourceTree = "<group>"; };
-		300000000000000000000006 = { isa = PBXGroup; children = (100000000000000000000015); path = Tests; sourceTree = "<group>"; };
-		300000000000000000000007 = { isa = PBXGroup; children = (100000000000000000000090, 100000000000000000000091, 100000000000000000000092, 100000000000000000000093); name = Products; sourceTree = "<group>"; };
+		300000000000000000000006 = { isa = PBXGroup; children = (100000000000000000000015, 100000000000000000000020, 300000000000000000000009); path = Tests; sourceTree = "<group>"; };
+		300000000000000000000007 = { isa = PBXGroup; children = (100000000000000000000090, 100000000000000000000091, 100000000000000000000092, 100000000000000000000093, 100000000000000000000094); name = Products; sourceTree = "<group>"; };
 		300000000000000000000000 = { isa = PBXGroup; children = (300000000000000000000002, 300000000000000000000003, 300000000000000000000004, 300000000000000000000005, 300000000000000000000006, 300000000000000000000007); sourceTree = "<group>"; };
+
+		300000000000000000000009 = { isa = PBXGroup; children = (100000000000000000000021, 100000000000000000000022); path = UI; sourceTree = "<group>"; };
 
 		/* Project Build Configurations */
 		400000000000000000000001 = {
@@ -127,8 +137,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				GENERATE_INFOPLIST_FILE = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 2;
+				MARKETING_VERSION = 1.0.1;
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_NAME = "Galleria Uploader";
 				PRODUCT_MODULE_NAME = GalleriaUploader;
@@ -153,8 +163,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				GENERATE_INFOPLIST_FILE = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 2;
+				MARKETING_VERSION = 1.0.1;
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_NAME = "Galleria Uploader";
 				PRODUCT_MODULE_NAME = GalleriaUploader;
@@ -181,8 +191,8 @@
 				SUPPORTED_PLATFORMS = macosx;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				GENERATE_INFOPLIST_FILE = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 2;
+				MARKETING_VERSION = 1.0.1;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = macOS/GalleriaUploaderMac.entitlements;
 				PRODUCT_NAME = "Galleria Uploader";
@@ -204,8 +214,8 @@
 				SUPPORTED_PLATFORMS = macosx;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				GENERATE_INFOPLIST_FILE = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 2;
+				MARKETING_VERSION = 1.0.1;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = macOS/GalleriaUploaderMac.entitlements;
 				PRODUCT_NAME = "Galleria Uploader";
@@ -270,8 +280,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = macOS/ShareExtension/Info.plist;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 2;
+				MARKETING_VERSION = 1.0.1;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = macOS/ShareExtension/GalleriaShareExtension.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -293,8 +303,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = macOS/ShareExtension/Info.plist;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 2;
+				MARKETING_VERSION = 1.0.1;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = macOS/ShareExtension/GalleriaShareExtension.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -311,7 +321,7 @@
 		440000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (440000000000000000000001, 440000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 
 		/* Build Phases (iOS) */
-		510000000000000000000001 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (200000000000000000000001, 200000000000000000000002, 200000000000000000000003, 200000000000000000000004, 200000000000000000000005, 200000000000000000000006, 200000000000000000000007, 200000000000000000000008, 200000000000000000000009, 200000000000000000000010); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000001 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (200000000000000000000001, 200000000000000000000002, 200000000000000000000003, 200000000000000000000004, 200000000000000000000005, 200000000000000000000006, 200000000000000000000007, 200000000000000000000008, 200000000000000000000009, 200000000000000000000010, 200000000000000000000021); runOnlyForDeploymentPostprocessing = 0; };
 		510000000000000000000002 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		510000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (200000000000000000000014, 200000000000000000000019); runOnlyForDeploymentPostprocessing = 0; };
 
@@ -331,17 +341,80 @@
 		540000000000000000000002 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		540000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (230000000000000000000014); runOnlyForDeploymentPostprocessing = 0; };
 
+		/* Standalone checks, shared by both apps and the extension. */
+		460000000000000000000001 = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; MACOSX_DEPLOYMENT_TARGET = 14.0; SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator"; }; name = Debug; };
+		460000000000000000000002 = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; MACOSX_DEPLOYMENT_TARGET = 14.0; SUPPORTED_PLATFORMS = "macosx iphoneos iphonesimulator"; }; name = Release; };
+		460000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (460000000000000000000001, 460000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		560000000000000000000001 = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputFileListPaths = ("$(SRCROOT)/Scripts/Checks.xcfilelist");
+			name = "Run regular host tests";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec \"$SRCROOT/Scripts/check.sh\" --quick\n";
+		};
+
+		/* UI tests */
+		450000000000000000000001 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.cmgarcia.GalleriaUploaderUITests;
+				TEST_TARGET_NAME = GalleriaUploader;
+			};
+			name = Debug;
+		};
+		450000000000000000000002 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.cmgarcia.GalleriaUploaderUITests;
+				TEST_TARGET_NAME = GalleriaUploader;
+			};
+			name = Release;
+		};
+		450000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (450000000000000000000001, 450000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		550000000000000000000001 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (240000000000000000000022); runOnlyForDeploymentPostprocessing = 0; };
+		550000000000000000000002 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		550000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+
 		/* Dependencies */
 		600000000000000000000001 = { isa = PBXContainerItemProxy; containerPortal = 900000000000000000000000; proxyType = 1; remoteGlobalIDString = 710000000000000000000000; remoteInfo = GalleriaUploader; };
 		600000000000000000000002 = { isa = PBXTargetDependency; target = 710000000000000000000000; targetProxy = 600000000000000000000001; };
 		600000000000000000000003 = { isa = PBXContainerItemProxy; containerPortal = 900000000000000000000000; proxyType = 1; remoteGlobalIDString = 740000000000000000000000; remoteInfo = GalleriaShareExtension; };
 		600000000000000000000004 = { isa = PBXTargetDependency; target = 740000000000000000000000; targetProxy = 600000000000000000000003; };
 
+		600000000000000000000005 = { isa = PBXContainerItemProxy; containerPortal = 900000000000000000000000; proxyType = 1; remoteGlobalIDString = 760000000000000000000000; remoteInfo = GalleriaChecks; };
+		600000000000000000000006 = { isa = PBXTargetDependency; target = 760000000000000000000000; targetProxy = 600000000000000000000005; };
+		600000000000000000000007 = { isa = PBXContainerItemProxy; containerPortal = 900000000000000000000000; proxyType = 1; remoteGlobalIDString = 760000000000000000000000; remoteInfo = GalleriaChecks; };
+		600000000000000000000008 = { isa = PBXTargetDependency; target = 760000000000000000000000; targetProxy = 600000000000000000000007; };
+		600000000000000000000009 = { isa = PBXContainerItemProxy; containerPortal = 900000000000000000000000; proxyType = 1; remoteGlobalIDString = 760000000000000000000000; remoteInfo = GalleriaChecks; };
+		600000000000000000000010 = { isa = PBXTargetDependency; target = 760000000000000000000000; targetProxy = 600000000000000000000009; };
+		600000000000000000000011 = { isa = PBXContainerItemProxy; containerPortal = 900000000000000000000000; proxyType = 1; remoteGlobalIDString = 710000000000000000000000; remoteInfo = GalleriaUploader; };
+		600000000000000000000012 = { isa = PBXTargetDependency; target = 710000000000000000000000; targetProxy = 600000000000000000000011; };
+
 		/* Targets */
-		710000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 410000000000000000000010; buildPhases = (510000000000000000000001, 510000000000000000000002, 510000000000000000000003); buildRules = (); dependencies = (); name = GalleriaUploader; productName = "Galleria Uploader"; productReference = 100000000000000000000090; productType = "com.apple.product-type.application"; };
-		720000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 420000000000000000000010; buildPhases = (520000000000000000000001, 520000000000000000000002, 520000000000000000000003, 520000000000000000000004); buildRules = (); dependencies = (600000000000000000000004); name = GalleriaUploaderMac; productName = "Galleria Uploader"; productReference = 100000000000000000000091; productType = "com.apple.product-type.application"; };
+		710000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 410000000000000000000010; buildPhases = (510000000000000000000001, 510000000000000000000002, 510000000000000000000003); buildRules = (); dependencies = (600000000000000000000006); name = GalleriaUploader; productName = "Galleria Uploader"; productReference = 100000000000000000000090; productType = "com.apple.product-type.application"; };
+		720000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 420000000000000000000010; buildPhases = (520000000000000000000001, 520000000000000000000002, 520000000000000000000003, 520000000000000000000004); buildRules = (); dependencies = (600000000000000000000008, 600000000000000000000004); name = GalleriaUploaderMac; productName = "Galleria Uploader"; productReference = 100000000000000000000091; productType = "com.apple.product-type.application"; };
 		730000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 430000000000000000000010; buildPhases = (530000000000000000000001, 530000000000000000000002, 530000000000000000000003); buildRules = (); dependencies = (600000000000000000000002); name = GalleriaUploaderTests; productName = GalleriaUploaderTests; productReference = 100000000000000000000092; productType = "com.apple.product-type.bundle.unit-test"; };
-		740000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 440000000000000000000010; buildPhases = (540000000000000000000001, 540000000000000000000002, 540000000000000000000003); buildRules = (); dependencies = (); name = GalleriaShareExtension; productName = GalleriaShareExtension; productReference = 100000000000000000000093; productType = "com.apple.product-type.app-extension"; };
+		740000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 440000000000000000000010; buildPhases = (540000000000000000000001, 540000000000000000000002, 540000000000000000000003); buildRules = (); dependencies = (600000000000000000000010); name = GalleriaShareExtension; productName = GalleriaShareExtension; productReference = 100000000000000000000093; productType = "com.apple.product-type.app-extension"; };
+
+		750000000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = 450000000000000000000010; buildPhases = (550000000000000000000001, 550000000000000000000002, 550000000000000000000003); buildRules = (); dependencies = (600000000000000000000012); name = GalleriaUploaderUITests; productName = GalleriaUploaderUITests; productReference = 100000000000000000000094; productType = "com.apple.product-type.bundle.ui-testing"; };
+		760000000000000000000000 = { isa = PBXAggregateTarget; buildConfigurationList = 460000000000000000000010; buildPhases = (560000000000000000000001); dependencies = (); name = GalleriaChecks; productName = GalleriaChecks; };
 
 		/* Root Project */
 		900000000000000000000000 = {
@@ -351,6 +424,7 @@
 				LastSwiftUpdateCheck = 1540;
 				LastUpgradeCheck = 1540;
 				TargetAttributes = {
+					750000000000000000000000 = { TestTargetID = 710000000000000000000000; };
 					730000000000000000000000 = { TestTargetID = 710000000000000000000000; };
 				};
 			};
@@ -363,7 +437,7 @@
 			productRefGroup = 300000000000000000000007;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (710000000000000000000000, 720000000000000000000000, 730000000000000000000000, 740000000000000000000000);
+			targets = (710000000000000000000000, 720000000000000000000000, 730000000000000000000000, 740000000000000000000000, 750000000000000000000000, 760000000000000000000000);
 		};
 	};
 	rootObject = 900000000000000000000000;

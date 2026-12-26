@@ -133,7 +133,7 @@ final class ShareViewController: NSViewController {
     }
 }
 
-private struct ShareExtensionView: View {
+struct ShareExtensionView: View {
     @Bindable var store: UploaderStore
     let onCancel: () -> Void
     let onComplete: () -> Void
@@ -234,6 +234,7 @@ private struct ShareExtensionView: View {
                 } label: {
                     Image(systemName: "folder.badge.plus")
                 }
+                .accessibilityLabel("New Album")
                 .help("New Album")
 
                 Button {
@@ -242,6 +243,7 @@ private struct ShareExtensionView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .disabled(store.isLoadingAlbums)
+                .accessibilityLabel("Refresh Albums")
                 .help("Refresh Albums")
             }
             .padding(.horizontal, 16)

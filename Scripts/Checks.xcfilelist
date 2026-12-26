@@ -1,0 +1,8 @@
+$(SRCROOT)/Scripts/check.sh
+$(SRCROOT)/Package.swift
+$(SRCROOT)/Shared/GalleriaClient.swift
+$(SRCROOT)/Shared/GalleriaModels.swift
+$(SRCROOT)/Shared/ImageNormalizer.swift
+$(SRCROOT)/Shared/KeychainStore.swift
+$(SRCROOT)/Shared/UploaderStore.swift
+$(SRCROOT)/Tests/GalleriaUploaderTests.swift

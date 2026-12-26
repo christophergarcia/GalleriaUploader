@@ -105,7 +105,7 @@ enum ImageNormalizer {
             formatter.dateFormat = "yyyyMMdd HHmmss"
             finalBase = "Photo \(formatter.string(from: Date()))"
         } else {
-            finalBase = String(cleaned.prefix(80))
+            finalBase = cleaned.prefix(80).trimmingCharacters(in: .whitespaces)
         }
 
         let cleanExt = forcedExtension.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))

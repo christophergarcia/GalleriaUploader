@@ -84,6 +84,7 @@ struct MenuBarPopoverView: View {
                     .font(.title3)
                     .foregroundStyle(.secondary)
             }
+            .accessibilityLabel("Account and settings")
             .menuStyle(.borderlessButton)
             .fixedSize()
         }
@@ -121,6 +122,7 @@ struct MenuBarPopoverView: View {
                 } label: {
                     Image(systemName: "folder.badge.plus")
                 }
+                .accessibilityLabel("New Album")
                 .help("New Album")
 
                 Button {
@@ -129,6 +131,7 @@ struct MenuBarPopoverView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .disabled(store.isLoadingAlbums)
+                .accessibilityLabel("Refresh Albums")
                 .help("Refresh Albums")
             }
             .padding(.horizontal, 14)

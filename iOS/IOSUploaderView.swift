@@ -5,6 +5,10 @@ import UniformTypeIdentifiers
 struct IOSUploaderView: View {
     @Bindable var store: UploaderStore
     @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var scheme
+
+    private let deepGreen = Color(red: 0.04, green: 0.33, blue: 0.16)
+    private var actionTint: Color { scheme == .dark ? .mint : deepGreen }
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var pickerItems: [PhotosPickerItem] = []
@@ -22,7 +26,7 @@ struct IOSUploaderView: View {
                         ProgressView()
                         Text("Connecting to \(store.siteHostLabel)…")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -38,6 +42,7 @@ struct IOSUploaderView: View {
                 }
             }
             .background(Color(uiColor: .systemGroupedBackground))
+            .tint(actionTint)
             .navigationTitle("Galleria")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,46 +100,46 @@ struct IOSUploaderView: View {
     @ViewBuilder
     private var signedInContent: some View {
         let isWide = horizontalSizeClass == .regular
-        ScrollView {
-            Group {
-                if isWide {
-                    HStack(alignment: .top, spacing: 18) {
+        VStack(spacing: 0) {
+            ScrollView {
+                Group {
+                    if isWide {
+                        HStack(alignment: .top, spacing: 18) {
+                            VStack(spacing: 16) {
+                                statusMessages
+                                albumCard
+                                addPhotosCard
+                                uploadActionButton
+                            }
+                            .frame(maxWidth: .infinity)
+
+                            VStack(spacing: 16) {
+                                queueCard
+                                if !store.recentUploads.isEmpty {
+                                    recentUploadsCard
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    } else {
                         VStack(spacing: 16) {
                             statusMessages
                             albumCard
                             addPhotosCard
-                            uploadActionButton
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        VStack(spacing: 16) {
                             queueCard
                             if !store.recentUploads.isEmpty {
                                 recentUploadsCard
                             }
                         }
-                        .frame(maxWidth: .infinity)
-                    }
-                } else {
-                    VStack(spacing: 16) {
-                        statusMessages
-                        albumCard
-                        addPhotosCard
-                        queueCard
-                        if !store.recentUploads.isEmpty {
-                            recentUploadsCard
-                        }
                     }
                 }
+                .padding(16)
+                .frame(maxWidth: 960)
+                .frame(maxWidth: .infinity)
             }
-            .padding(16)
-            .frame(maxWidth: 960)
-            .frame(maxWidth: .infinity)
-        }
-        .refreshable {
-            await store.refreshAlbums()
-        }
-        .safeAreaInset(edge: .bottom) {
+            .refreshable {
+                await store.refreshAlbums()
+            }
             if !isWide {
                 VStack(spacing: 0) {
                     Divider()
@@ -194,7 +199,7 @@ struct IOSUploaderView: View {
                     }
                 }
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
             } else {
                 Picker("Album", selection: $store.selectedAlbum) {
                     ForEach(store.albums) { album in
@@ -203,6 +208,7 @@ struct IOSUploaderView: View {
                     }
                 }
                 .pickerStyle(.menu)
+                .accessibilityIdentifier("AlbumPicker")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -225,10 +231,11 @@ struct IOSUploaderView: View {
             ) {
                 Label("Choose from Photo Library", systemImage: "photo.on.rectangle.angled")
                     .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.borderedProminent).tint(deepGreen).foregroundStyle(.white)
 
             Button {
                 showingFileImporter = true
@@ -244,12 +251,12 @@ struct IOSUploaderView: View {
                     ProgressView().controlSize(.small)
                     Text("Preparing photos for Galleria…")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                 }
             } else {
                 Text("HEIC photos are automatically converted to high-quality JPEG with EXIF preserved.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
         }
         .padding(16)
@@ -263,8 +270,11 @@ struct IOSUploaderView: View {
                     .font(.headline)
                 Spacer()
                 if store.completedCount > 0 {
-                    Button("Clear Done") { store.clearCompleted() }
-                        .font(.subheadline)
+                    Button { store.clearCompleted() } label: {
+                        Text("Clear Done").font(.subheadline)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
                 }
             }
 
@@ -304,7 +314,7 @@ struct IOSUploaderView: View {
                             .lineLimit(1)
                         Text("\(record.album) · \(record.uploadedAt.formatted(date: .abbreviated, time: .shortened))")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                     Spacer()
                 }
@@ -330,7 +340,7 @@ struct IOSUploaderView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.borderedProminent).tint(deepGreen).foregroundStyle(.white)
         .disabled(store.isUploading || store.uploadableCount == 0 || store.selectedAlbum.isEmpty)
     }
 

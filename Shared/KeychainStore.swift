@@ -1,10 +1,16 @@
 import Foundation
 import Security
 
-enum KeychainStore {
-    private static let service = "com.cmgarcia.GalleriaUploader"
+protocol CredentialStorage {
+    func save(value: String, account: String)
+    func read(account: String) -> String?
+    func delete(account: String)
+}
 
-    static func save(value: String, account: String) {
+struct KeychainStore: CredentialStorage {
+    private let service = "com.cmgarcia.GalleriaUploader"
+
+    func save(value: String, account: String) {
         let data = Data(value.utf8)
         let query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
@@ -18,7 +24,7 @@ enum KeychainStore {
         SecItemAdd(attributes as CFDictionary, nil)
     }
 
-    static func read(account: String) -> String? {
+    func read(account: String) -> String? {
         let query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
@@ -32,7 +38,7 @@ enum KeychainStore {
         return String(data: data, encoding: .utf8)
     }
 
-    static func delete(account: String) {
+    func delete(account: String) {
         let query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
