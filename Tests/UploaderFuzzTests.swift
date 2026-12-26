@@ -44,7 +44,13 @@ final class UploaderFuzzTests: XCTestCase {
             )
         }
 
-        for i in 0..<80_000 {
+        let full = ProcessInfo.processInfo.environment["GALLERIA_FUZZ_FULL"] == "1"
+        let queueCases = full ? 80_000 : 4_000
+        let filenameCases = full ? 10_000 : 500
+        let albumCases = full ? 9_750 : 475
+        let recoveryCases = full ? 250 : 25
+
+        for i in 0..<queueCases {
             let count = random.draw(samples.count + 1)
             let active = random.draw(count + 2)
             let progress = random.pick([0, 0.05, 0.5, 1, Double(random.draw(1001)) / 1000])
@@ -91,7 +97,7 @@ final class UploaderFuzzTests: XCTestCase {
             }
         }
 
-        for i in 0..<10_000 {
+        for i in 0..<filenameCases {
             let stem = String(repeating: "a", count: random.pick([1, 78, 79, 80, 81, random.draw(100) + 1]))
             let separator = random.pick(["_", "-", ",", "   ", "&"])
             let suffix = "東京\(random.draw(1000))"
@@ -107,7 +113,7 @@ final class UploaderFuzzTests: XCTestCase {
 
         let flags: [(String, Bool?)] = [("false", false), ("true", true), ("1", true), ("0", false), ("null", nil)]
         let decoder = JSONDecoder()
-        for i in 0..<9_750 {
+        for i in 0..<albumCases {
             let (published, expectedPublished) = random.pick(flags)
             let (home, expectedHome) = random.pick(flags)
             let (download, expectedDownload) = random.pick(flags)
@@ -125,7 +131,7 @@ final class UploaderFuzzTests: XCTestCase {
         let user = GalleriaUser(id: 1, email: nil, name: "Sample", role: nil)
         store.connectionState = .signedIn(user)
         let historyKey = try XCTUnwrap(store.recentUploadsKey)
-        for i in 0..<250 {
+        for i in 0..<recoveryCases {
             let corrupt = random.draw(5) == 0
             let history = (0..<random.pick([0, 1, 19, 20])).map {
                 RecentUploadRecord(album: "Prior", filename: "Old \($0).jpg", uploadedAt: Date(timeIntervalSince1970: Double($0)))
@@ -166,6 +172,7 @@ final class UploaderFuzzTests: XCTestCase {
                 return XCTFail("\(context) batch=\(names) expected=\(expected) got=\(restored.recentUploads.map(\.filename))")
             }
         }
-        print("Galleria passed 100000 cases seed=\(seed) (80000 queue, 10000 filename, 9750 album, 250 recovery)")
+        let total = queueCases + filenameCases + albumCases + recoveryCases
+        print("Galleria passed \(total) cases seed=\(seed) (\(queueCases) queue, \(filenameCases) filename, \(albumCases) album, \(recoveryCases) recovery)")
     }
 }

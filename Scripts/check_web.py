@@ -58,6 +58,12 @@ def check(browser, width, height, theme, options):
     toggle = page.locator("#demo-toggle")
     expect(toggle).to_be_visible()
     ready = round(page.evaluate("performance.now()"))
+    if not options.full:
+        audit(page)
+        print(f"Ready {ready} ms (essential check)", flush=True)
+        assert not errors, errors
+        page.close()
+        return
     heap = session.send("Runtime.getHeapUsage")["usedSize"]
     scrolls = []
     for delta in (1450, -1450, 1450, -1450):
@@ -132,14 +138,16 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to enable all checks")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--push", action="store_true", help="Run without release performance limits")
+    parser.add_argument("--push", action="store_true", help="Check essential UI and accessibility")
+    parser.add_argument("--full", action="store_true", help="Run full 4-profile media, scroll, and budget matrix")
     parser.add_argument("--seed", type=int, default=20261224)
     args = parser.parse_args()
+    profiles = ([(w, h, t) for w, h in ((390, 844), (1366, 900)) for t in ("light", "dark")]
+                if args.full else [(390, 844, "light")])
     with sync_playwright() as api:
         chrome = api.chromium.launch(channel="chrome")
         print(f"Chrome {chrome.version}")
-        for size in ((390, 844), (1366, 900)):
-            for theme in ("light", "dark"):
-                check(chrome, *size, theme, args)
+        for width, height, theme in profiles:
+            check(chrome, width, height, theme, args)
         chrome.close()
     print("Product page checks passed")

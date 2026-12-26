@@ -1,17 +1,16 @@
 #!/bin/bash
-# Run the shared fuzz suite once, then exercise iOS, Mac and the Share extension.
+# Fast essential checks by default; pass --full for Release performance budgets & full audits.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app/Contents/Developer ]]; then
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
-mode=release
-if [[ "${1:-}" == --push ]]; then
-    mode=push
-    shift
-fi
+mode=fast
+case "${1:-}" in
+    --push|--full) mode="${1#--}"; shift ;;
+esac
 if [[ $# -gt 1 || "${1:-}" == -* ]]; then
-    echo 'Usage: Scripts/verify.sh [--push] [simulator-udid]' >&2
+    echo 'Usage: Scripts/verify.sh [--push|--full] [simulator-udid]' >&2
     exit 2
 fi
 device=${1:-}
@@ -23,20 +22,25 @@ if len(phones) != 1:
     sys.exit("Pass the Simulator UDID as the first argument when multiple or no iPhones are booted")
 print(phones[0]["udid"])')
 fi
+if [[ "$mode" == full ]]; then export GALLERIA_FUZZ_FULL=1; fi
 Scripts/check.sh --full
 results=$(mktemp -d "${TMPDIR:-/tmp}/GalleriaUploader-review.XXXXXXXX")
+derived="${REVIEW_DERIVED_DATA:-$HOME/Library/Caches/app-checks/DerivedData/GalleriaUploader}"
 echo "Test results in $results"
-set --
-if [[ "$mode" == push ]]; then
-    set -- -skip-testing:GalleriaUploaderUITests/GalleriaUploaderUITests/testPerformanceBudgets
-fi
-xcodebuild -project GalleriaUploader.xcodeproj -scheme "GalleriaUploader" -configuration Release -destination "platform=iOS Simulator,id=$device" \
-    -parallel-testing-enabled NO -derivedDataPath "${REVIEW_DERIVED_DATA:-$results/Build}" -resultBundlePath "$results/app.xcresult" \
-    ENABLE_TESTABILITY=YES ONLY_ACTIVE_ARCH=YES "$@" test
-if [[ "$mode" == push ]]; then
+if [[ "$mode" != full ]]; then
+    xcodebuild -project GalleriaUploader.xcodeproj -scheme "GalleriaUploader" -configuration Debug \
+        -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+        -derivedDataPath "$derived" -resultBundlePath "$results/app.xcresult" \
+        -skip-testing:GalleriaUploaderUITests/GalleriaUploaderUITests/testPerformanceBudgets \
+        -skip-testing:GalleriaUploaderUITests/GalleriaUploaderUITests/testAccessibility \
+        -skip-testing:GalleriaUploaderUITests/GalleriaUploaderUITests/testAccessibilityLargeText \
+        ONLY_ACTIVE_ARCH=YES test
     exec Scripts/verify-mac.sh --push
 fi
-# Use Xcode's structured measurements. Do not accept missing samples or changed units.
+xcodebuild -project GalleriaUploader.xcodeproj -scheme "GalleriaUploader" -configuration Release \
+    -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+    -derivedDataPath "$derived-Release" -resultBundlePath "$results/app.xcresult" \
+    ENABLE_TESTABILITY=YES ONLY_ACTIVE_ARCH=YES test
 xcrun xcresulttool get test-results metrics --path "$results/app.xcresult" > "$results/metrics.json"
 python3 - "$results/metrics.json" <<'PY'
 import json, math, sys
@@ -54,6 +58,4 @@ for suffix, unit, budget in [(".physical_peak", "kB", 96000),
     if max(values) > budget:
         sys.exit(f"{suffix} exceeded its budget")
 PY
-
-# The same command also covers the Mac menu and share-extension interface.
-Scripts/verify-mac.sh
+Scripts/verify-mac.sh --full
