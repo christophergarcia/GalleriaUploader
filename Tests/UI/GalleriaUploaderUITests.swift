@@ -27,7 +27,7 @@ final class GalleriaUploaderUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Choose from Photo Library"].exists)
         XCTAssertTrue(app.staticTexts["Ready · 512 bytes"].exists)
         XCTAssertTrue(app.staticTexts["Uploaded as Sample 4.jpg"].exists)
-        XCTAssertGreaterThanOrEqual(app.buttons["Clear Done"].frame.height + 0.0001, 44)
+        XCTAssertGreaterThanOrEqual(app.buttons["Clear completed"].frame.height + 0.0001, 44)
         try app.performAccessibilityAudit()
     }
 
@@ -122,9 +122,9 @@ final class GalleriaUploaderUITests: XCTestCase {
                     assertPresent(alert)
                     alert.buttons["Cancel"].tap()
                 case "clear":
-                    app.buttons["Clear Done"].tap()
+                    app.buttons["Clear completed"].tap()
                     remaining.removeAll { $0.isMultiple(of: 4) }
-                    XCTAssertFalse(app.buttons["Clear Done"].exists)
+                    XCTAssertFalse(app.buttons["Clear completed"].exists)
                 case "remove":
                     let index = remaining.remove(at: draw(2))
                     let button = app.buttons["Remove Sample \(index).jpg"]

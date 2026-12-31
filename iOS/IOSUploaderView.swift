@@ -271,7 +271,7 @@ struct IOSUploaderView: View {
                 Spacer()
                 if store.completedCount > 0 {
                     Button { store.clearCompleted() } label: {
-                        Text("Clear Done").font(.subheadline)
+                        Text("Clear completed").font(.subheadline)
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -350,12 +350,12 @@ struct IOSUploaderView: View {
             return "Uploading… \(pct)%"
         }
         let count = store.uploadableCount
-        guard count > 0 else { return "Select Photos to Upload" }
+        guard count > 0 else { return "No photos ready to upload" }
         let noun = count == 1 ? "Photo" : "Photos"
         if !store.selectedAlbum.isEmpty {
             return "Upload \(count) \(noun) to \(store.selectedAlbum)"
         }
-        return "Upload \(count) \(noun)"
+        return "Choose an album to upload"
     }
 
     private var accountSheet: some View {
@@ -369,7 +369,7 @@ struct IOSUploaderView: View {
                             LabeledContent("Role", value: role.capitalized)
                         }
                     }
-                    Button("Open \(store.siteHostLabel) in Safari", systemImage: "safari") {
+                    Button("Open \(store.siteHostLabel) in browser", systemImage: "globe") {
                         openURL(store.resolvedBaseURL)
                     }
                 }
